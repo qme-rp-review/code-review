@@ -1,172 +1,80 @@
-# Code for "Quantum Many-Body Mpemba Effect through Resonances"
+# Code and data for Quantum Many-Body Mpemba Effect through Ruelle–Pollicott Resonances
 
-This repository contains the code and numerical data used to reproduce the main results of the manuscript:
-
-**[Quantum Many-Body Mpemba Effect through Resonances](https://arxiv.org/abs/2603.11788)**  
 Shion Yamashika and Ryusuke Hamazaki  
-arXiv:2603.11788
+[arXiv:2603.11788](https://arxiv.org/abs/2603.11788)
 
-The repository is prepared for code review. It contains precomputed data for reproducing the figures, together with scripts for regenerating the data when needed. The full data generation can be computationally expensive, so for review-time reproducibility we recommend first reproducing the figures from the precomputed data.
+This repository contains the current manuscript's numerical scripts, supplied
+data, and numerical figures. It supports plotting the supplied data and
+recalculating all data from scratch before plotting.
 
-## Repository structure
+## Download and install
 
-- `scripts/`  
-  Python scripts used for numerical calculations and figure generation.
+Use Python 3.11–3.13 and Git LFS. Install Git LFS before cloning, or run
+`git lfs pull` after installing it to download the NumPy arrays.
 
-- `data/`  
-  Numerical data used to generate the figures.
-
-- `figures/`  
-  Figures generated from the numerical data.
-
-## Contents
-
-- `scripts/main.py`  
-  Main script for reproducing the numerical results of the manuscript.  
-  By default, this script uses the precomputed data in the `data/` directory and generates the corresponding figures.  
-  If `data_generate=True`, the script first generates the data for the main-text figures and then produces the figures.  
-  If `sm_data_generate=True`, the script also runs the data-generation routines for the Supplemental Material figures.
-
-- `scripts/fidelity.py`  
-  Computes the time evolution of the Uhlmann fidelity between the time-evolved state and the stationary state.  
-  This script uses the initial states studied in the manuscript: GHZ states with angles  
-  `theta = 0.2*pi, 0.5*pi, 0.7*pi, 0.9*pi`,  
-  and Legendre-sequence product states with  
-  `p = 37, 79, 101`.
-
-- `scripts/RP_resonance_k=0.py`  
-  Computes the dominant Ruelle--Pollicott (RP) resonance of the kicked Ising model in the `k=0` momentum sector.  
-  The corresponding left and right eigenvectors are also computed.
-
-- `scripts/RP_resonance.py`  
-  Computes RP resonances of the kicked Ising model in momentum sectors near `k=0`.
-
-- `scripts/c10_GHZ.py`  
-  Computes the overlap between GHZ initial states and the dominant RP resonant mode.
-
-- `scripts/c10_legendre.py`  
-  Computes the overlap between Legendre-sequence initial states and the dominant RP resonant mode.
-
-- `scripts/varrho_HS_norm.py`  
-  Computes the Hilbert-Schmidt norm of `varrho_{1,0}` used in the manuscript.
-
-- `scripts/fidelity_deBruijn.py`  
-  Computes the Uhlmann fidelity between the time-evolved state and the stationary state for de Bruijn-sequence initial states.
-
-## Quick start
-
-### 1. Clone the repository
-
-```bash
+```sh
+git lfs install
 git clone https://github.com/qme-rp-review/code-review.git
 cd code-review
-```
-
-### 2. Download the data files
-
-This repository uses Git LFS for `.npy` data files. After cloning the repository, please run
-
-```bash
-git lfs install
 git lfs pull
+python -m venv .venv
 ```
 
-to download the numerical data.
+Activate the environment with `source .venv/bin/activate` on macOS/Linux or
+`.venv\Scripts\activate` on Windows, then install the dependencies:
 
-### 3. Set up the Python environment
-
-
-```bash
-pip install -r requirements.txt
+```sh
+python -m pip install -r requirements.txt
 ```
 
+Run the following commands from the repository root.
 
-### 4. Reproduce the figures from the precomputed data
+## Plot the supplied data
 
-By default, `scripts/main.py` uses the precomputed data stored in the `data/` directory and generates the corresponding figures in the `figures/` directory.
-
-```bash
-python scripts/main.py
+```sh
+python scripts_submit/main.py
 ```
 
-This is the recommended first check for peer review.
+This reads `data_submit/` and writes all ten numerical figure PDFs to
+`figures_submit/`.
 
-### 5. Regenerate the data before plotting
+## Recalculate all data and plot
 
-To recompute the data for the main-text figures before generating the plots, set
-
-```python
-data_generate = True
+```sh
+python scripts_submit/main.py --recompute
 ```
 
-in `scripts/main.py`, and then run
+This calculates the kicked-Ising, quantum automaton circuit, and free-fermion
+data in sequence, saves the results to `data_submit/recomputed/`, and plots
+only those recalculated results into `figures_submit/`. It does not use the
+supplied arrays as inputs to the physics calculations.
 
-```bash
-python scripts/main.py
-```
+Calculation caches are not included in this repository. The first run after
+cloning starts from scratch. Kicked-Ising checkpoints created during a run
+allow later runs on that machine to resume interrupted calculations.
+Recalculated data and caches are excluded from Git.
 
-To also recompute the data for the Supplemental Material figures, set
+Full recalculation can take days and requires several GB of RAM and about
+10 GB for checkpoints. Recalculation overwrites the figure PDFs; the supplied
+data in `data_submit/` is retained. Monte Carlo results have statistical
+uncertainty, and exact agreement with every supplied data point is not
+expected without matching the original random sampling settings.
 
-```python
-sm_data_generate = True
-```
+## Repository contents
 
-in `scripts/main.py`.
+- `scripts_submit/main.py`: entry point for both workflows.
+- `scripts_submit/plot_figures.py`: figure generation.
+- `scripts_submit/kicked_ising/`: resonances, exact state evolution, and initial-state calculations.
+- `scripts_submit/qca/`: quantum automaton circuit resonances and Monte Carlo calculations.
+- `scripts_submit/free_fermion/`: calculations in the thermodynamic limit.
+- `data_submit/`: supplied numerical arrays, stored with Git LFS.
+- `figures_submit/`: ten numerical figure PDFs.
+- `requirements.txt`: pinned dependencies, also provided in `scripts_submit/`.
 
-The full data-generation step can be computationally expensive. For review-time reproducibility, it is usually sufficient to run `scripts/main.py` with the precomputed data.
-
-## Review-time reproducibility
-
-For peer review, we recommend the following workflow:
-
-```bash
-git lfs install
-git lfs pull
-python scripts/main.py
-```
-
-with
-
-```python
-data_generate = False
-sm_data_generate = False
-```
-
-This reproduces the figures from the precomputed data.
-
-The full production runs are included for completeness and can be executed by setting `data_generate=True` and/or `sm_data_generate=True`, but these calculations require substantially longer runtimes.
-
-## Large data files
-
-The numerical data are stored as `.npy` files. Since some of these files are larger than the standard GitHub file-size limit, this repository uses Git LFS.
-
-After cloning the repository, please run
-
-```bash
-git lfs install
-git lfs pull
-```
-
-If the data files are not downloaded correctly, please make sure that Git LFS is installed on your system.
-
-## Notes on computational cost
-
-The scripts provided in this repository support two levels of reproducibility:
-
-1. Reproducing the figures from precomputed data.
-2. Regenerating the numerical data from scratch.
-
-The first option is intended for review-time reproducibility and should be much faster.  
-The second option reproduces the full numerical workflow but is computationally more expensive.
-
-## License
-
-To be added.
+Keep the three submission folders together: paths are resolved relative to
+`scripts_submit/main.py`, so no machine-specific paths are needed.
 
 ## Contact
 
-For questions about the code, please contact:
-
 Shion Yamashika  
 shion.yamashika@uec.ac.jp
-

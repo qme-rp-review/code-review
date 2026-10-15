@@ -216,3 +216,10 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Local calculations and platform caches
+.work/
+data_submit/recomputed/
+*.nbc
+*.nbi
+.DS_Store
