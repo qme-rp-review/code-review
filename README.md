@@ -35,8 +35,8 @@ Run the following commands from the repository root.
 python scripts_submit/main.py
 ```
 
-This reads `data_submit/` and writes all ten numerical figure PDFs to
-`figures_submit/`.
+This reads `data_submit/` and writes all eleven numerical figure PDFs to
+`figures_submit/`, including `fig_KI_disorder_leading.pdf` for Fig. SM-5.
 
 ## Recalculate all data and plot
 
@@ -68,7 +68,7 @@ expected without matching the original random sampling settings.
 - `scripts_submit/qca/`: quantum automaton circuit resonances and Monte Carlo calculations.
 - `scripts_submit/free_fermion/`: calculations in the thermodynamic limit.
 - `data_submit/`: supplied numerical arrays, stored with Git LFS.
-- `figures_submit/`: ten numerical figure PDFs.
+- `figures_submit/`: eleven numerical figure PDFs.
 - `requirements.txt`: pinned dependencies, also provided in `scripts_submit/`.
 
 Keep the three submission folders together: paths are resolved relative to

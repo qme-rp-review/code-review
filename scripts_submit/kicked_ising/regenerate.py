@@ -15,6 +15,7 @@ import numpy as np
 from scipy.sparse.linalg import LinearOperator, eigs
 
 if __package__:
+    from . import disorder
     from .rp_resonance_backend import RPTransferOperator, biorthonormalize
     from .align_prethermal_rp_frame import rotate_x_packed
     from .compute_ghz_rp_prediction import ghz_local_overlap, varrho_hs_norm
@@ -24,6 +25,7 @@ if __package__:
     from .simulate_ghz_bures import ghz_state
     from .haar import orbit_map
 else:
+    import disorder
     from rp_resonance_backend import RPTransferOperator, biorthonormalize
     from align_prethermal_rp_frame import rotate_x_packed
     from compute_ghz_rp_prediction import ghz_local_overlap, varrho_hs_norm
@@ -33,7 +35,7 @@ else:
     from simulate_ghz_bures import ghz_state
     from haar import orbit_map
 
-GROUPS = ('main', 'finite_size', 'cutoff', 'parameters', 'prethermal')
+GROUPS = ('main', 'finite_size', 'cutoff', 'parameters', 'prethermal', 'disorder')
 THETAS = (.2, .5, .7, .9)
 SIZES = tuple(range(10, 25, 2))
 BETAS = (0, .1, .25)
@@ -74,6 +76,8 @@ def required_files(groups=None):
         for beta in BETAS:
             names.add(f'bures_weighted_graph_L=24_beta={beta}_{PRETHERMAL_TAG}.npy')
             names.add(f'bures_rp_weighted_graph_beta={beta}_alpha=1.0471975512_r=12_ell=4_tmax=200000_tau=0.45_hx=0.9_hz=0.8_J=1.npy')
+    if 'disorder' in groups:
+        names.add(disorder.DATA_FILENAME)
     return sorted(names)
 
 
@@ -227,7 +231,7 @@ def _haar(L, work, seed=20260924, samples=None, ell=4):
 def regenerate(data_dir, *, groups=None, seed=20260924, work_dir=None):
     """Generate the published arrays, using resumable independent computations.
 
-    groups selects any of main, finite_size, cutoff, parameters, prethermal.
+    groups selects any of main, finite_size, cutoff, parameters, prethermal, disorder.
     There are no input-array dependencies. work_dir defaults to
     data_dir/.work/kicked_ising and must have room for eigenvectors/checkpoints.
     """
@@ -235,6 +239,8 @@ def regenerate(data_dir, *, groups=None, seed=20260924, work_dir=None):
     data = Path(data_dir).expanduser().resolve(); data.mkdir(parents=True,exist_ok=True)
     work = Path(work_dir).expanduser().resolve() if work_dir else data/'.work'/'kicked_ising'
     work.mkdir(parents=True,exist_ok=True)
+    if 'disorder' in selected:
+        disorder.regenerate(data)
     if selected & {'main','finite_size','cutoff'}:
         cutoffs = range(8,13) if 'cutoff' in selected else [12]
         for r in cutoffs:

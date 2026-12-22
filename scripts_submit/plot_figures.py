@@ -3,6 +3,7 @@ from pathlib import Path
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+from matplotlib.ticker import FormatStrFormatter, NullLocator
 import numpy as np
 from scipy.interpolate import make_interp_spline
 
@@ -352,6 +353,78 @@ def plot_prethermal_relaxation(data_dir, output_dir):
     save_figure(output_dir / "prethermal.pdf",bbox_inches="tight")
 
 
+def plot_kicked_ising_disorder(data_dir, output_dir):
+    """Plot the initial distances, overlaps, and relaxation for Fig. SM-5."""
+    with np.load(data_dir / "kicked_ising_disorder.npz") as data:
+        theta_rad = data["theta_rad"]
+        theta_over_pi = data["theta_over_pi"]
+        time = data["time"]
+        bures = data["bures"]
+        eigenvalue = abs(data["eigenvalue"].item())
+        overlap_up, overlap_down = data["overlap_endpoints"]
+        local_pauli_norm = data["local_pauli_norm"].item()
+
+    def initial_distance(theta):
+        # The four-site initial state has eigenvalues cos²(theta/2), sin²(theta/2), and zeros.
+        return np.sqrt(2 - (np.cos(theta / 2) + np.sin(theta / 2)) / 2)
+
+    def overlap(theta):
+        # The truncated Pauli strings have zero matrix elements between the two GHZ branches.
+        return np.abs(overlap_up * np.cos(theta / 2)**2 + overlap_down * np.sin(theta / 2)**2)
+
+    fig = plt.figure(figsize=(10.9, 4.2), facecolor="white")
+    grid = fig.add_gridspec(2, 2, left=.092, right=.982, bottom=.14, top=.93,
+                           wspace=.29, hspace=.17)
+    initial_ax = fig.add_subplot(grid[0, 0])
+    overlap_ax = fig.add_subplot(grid[1, 0], sharex=initial_ax)
+    time_ax = fig.add_subplot(grid[:, 1])
+    inset = time_ax.inset_axes([.43, .50, .52, .45])
+
+    angle_grid = np.linspace(0, 1, 501)
+    for ax, observable, ylabel, ticks in (
+        (initial_ax, initial_distance, r"$D(0)$", [1.14, 1.16, 1.18, 1.20, 1.22]),
+        (overlap_ax, overlap, r"$\left|\mathrm{Tr}[\rho(0)V_1^{\mathrm{R}}]\right|$",
+         [1.0, 1.3, 1.6, 1.9, 2.2]),
+    ):
+        ax.plot(angle_grid, observable(np.pi * angle_grid), color="black", lw=1.4)
+        ax.scatter(theta_over_pi, observable(theta_rad), color=color_[:len(theta_rad)],
+                   s=32, zorder=3)
+        ax.set(xlim=(0, 1), ylabel=ylabel, yticks=ticks)
+    initial_ax.set_ylim(1.133, 1.229)
+    initial_ax.tick_params(labelbottom=False)
+    overlap_ax.set_ylim(.94, 2.25)
+    overlap_ax.set(xlabel=r"$\theta/\pi$", xticks=np.linspace(0, 1, 6))
+    overlap_ax.yaxis.set_major_formatter(FormatStrFormatter("%.1f"))
+
+    early = (time >= 0) & (time <= 16)
+    late = (time >= 30) & (time <= 50)
+    # For ell=4, the Bures prefactor is half the Pauli coefficient norm times the overlap.
+    prefactors = .5 * local_pauli_norm * overlap(theta_rad)
+    for i, angle in enumerate(theta_over_pi):
+        color = color_[i]
+        time_ax.plot(time[early], bures[early, i], color=color, lw=1.8,
+                     label=rf"$\theta={angle:g}\pi$")
+        inset.plot(time[late], bures[late, i], color=color, lw=1.4)
+        inset.plot(time[late], prefactors[i] * eigenvalue**time[late],
+                   color=color, ls=":", lw=1.4)
+    time_ax.set(xlabel=r"$t$", ylabel=r"$D(t)$", xlim=(0, 16), ylim=(0, 1.26),
+                xticks=np.arange(0, 17, 2))
+    time_ax.legend(frameon=False, loc="lower left", bbox_to_anchor=(0, .012), fontsize=9)
+    inset.set(xlabel=r"$t$", ylabel=r"$D(t)$", yscale="log", xlim=(30, 50),
+              ylim=(.015, .093), xticks=[30, 35, 40, 45, 50], yticks=[.02, .03, .05, .08])
+    inset.yaxis.set_major_formatter(FormatStrFormatter("%.2f"))
+    inset.yaxis.set_minor_locator(NullLocator())
+    inset.tick_params(labelsize=8)
+    inset.xaxis.label.set_size(9)
+    inset.yaxis.label.set_size(9)
+    inset.xaxis.labelpad = 1
+    inset.yaxis.labelpad = 2
+    for label, ax in zip("abc", (initial_ax, overlap_ax, time_ax)):
+        ax.text(-.16, 1.015, label, transform=ax.transAxes, fontweight="bold",
+                fontsize=15, va="bottom")
+    save_figure(output_dir / "fig_KI_disorder_leading.pdf", bbox_inches="tight", pad_inches=.15)
+
+
 def plot_free_fermion_relaxation(data_dir, output_dir):
     """Free-fermion relaxation and the analytical prediction."""
     plt.figure()
@@ -448,6 +521,7 @@ def plot_figures(data_dir, output_dir):
         plot_qca_cutoff_convergence,
         plot_kicked_ising_parameter_dependence,
         plot_prethermal_relaxation,
+        plot_kicked_ising_disorder,
         plot_free_fermion_relaxation,
         plot_qca_periodic_crossover,
         plot_qca_random_product_relaxation,

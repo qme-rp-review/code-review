@@ -8,7 +8,11 @@ python -m pip install -r scripts_submit/requirements.txt
 python scripts_submit/main.py
 ```
 
-All numerical figures are saved in `figures_submit/`. To recalculate the data:
+The eleven numerical figures are saved in `figures_submit/`. They include
+`fig_strong_QME.pdf` for the numerical panel of Fig. 4 and
+`fig_KI_disorder_leading.pdf` for Fig. SM-5.
+
+To recalculate the data:
 
 ```sh
 python scripts_submit/main.py --recompute
