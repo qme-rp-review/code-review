@@ -74,6 +74,11 @@ expected without matching the original random sampling settings.
 Keep the three submission folders together: paths are resolved relative to
 `scripts_submit/main.py`, so no machine-specific paths are needed.
 
+## License
+
+The code in `scripts_submit/` is licensed under the [MIT License](LICENSE).
+The license applies only to the code in that directory.
+
 ## Contact
 
 Shion Yamashika  
