@@ -36,7 +36,7 @@ python scripts_submit/main.py
 ```
 
 This reads `data_submit/` and writes all eleven numerical figure PDFs to
-`figures_submit/`, including `fig_KI_disorder_leading.pdf` for Fig. SM-5.
+`figures_submit/`.
 
 ## Recalculate all data and plot
 
